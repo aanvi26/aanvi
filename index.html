@@ -9,7 +9,7 @@
   <style>
     :root {
       --bg: #FCE4EC;
-      --card: rgba(255, 245, 248, .88);
+      --card: rgba(255,245,248,.9);
       --ink: #4A1530;
       --muted: #9C5270;
       --accent: #AD1457;
@@ -19,6 +19,10 @@
 
     * {
       box-sizing: border-box;
+    }
+
+    [hidden] {
+      display: none !important;
     }
 
     body {
@@ -35,8 +39,7 @@
 
     #wave-background {
       position: fixed;
-      top: 0;
-      left: 0;
+      inset: 0;
       width: 100%;
       height: 100%;
       z-index: -1;
@@ -78,7 +81,7 @@
     }
 
     #filters .filter {
-      background: rgba(255, 218, 232, .85);
+      background: rgba(255,218,232,.85);
       color: #AD1457;
       border: 2px solid #AD1457;
       border-radius: 999px;
@@ -113,7 +116,7 @@
       margin: 0 auto;
       padding: 1rem;
       display: grid;
-      grid-template-columns: 320px minmax(0, 1fr);
+      grid-template-columns: 320px minmax(0,1fr);
       gap: 1.5rem;
       align-items: start;
     }
@@ -124,25 +127,310 @@
       }
     }
 
-    /* ---------- The new post form ---------- */
+    /* ---------- General buttons ---------- */
 
-    form {
-      background: var(--card);
-      padding: 1.25rem;
-      border-radius: var(--radius);
-      box-shadow: 0 12px 40px rgba(173,20,87,.15);
-      border: 1px solid rgba(255,255,255,.8);
-      backdrop-filter: blur(18px);
-      -webkit-backdrop-filter: blur(18px);
-      position: sticky;
-      top: 1rem;
+    button {
+      font: inherit;
+      cursor: pointer;
+      border: none;
+      border-radius: 999px;
+      padding: .55rem 1.1rem;
+      background: var(--accent);
+      color: white;
+      font-weight: 600;
+      transition:
+        background .2s,
+        transform .2s,
+        box-shadow .2s;
     }
 
-    @media (max-width: 800px) {
-      form {
-        position: relative;
-        top: 0;
+    button:disabled {
+      opacity: .5;
+      cursor: default;
+    }
+
+    button:focus-visible {
+      outline: 3px solid #AD1457;
+      outline-offset: 3px;
+    }
+
+    /* ---------- Frosted glass panels ---------- */
+
+    form,
+    .post,
+    #gate,
+    #game-panel {
+      background: var(--card);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(255,255,255,.85);
+      border-radius: var(--radius);
+      box-shadow: 0 12px 40px rgba(173,20,87,.15);
+    }
+
+    /* ---------- Play to Post screen ---------- */
+
+    #gate {
+      padding: 24px;
+      text-align: center;
+    }
+
+    #gate h2 {
+      color: var(--accent);
+      margin-top: 10px;
+      margin-bottom: 8px;
+    }
+
+    #gate p {
+      color: var(--muted);
+      font-size: .9rem;
+    }
+
+    .candy-decoration {
+      font-size: 2.5rem;
+      letter-spacing: 5px;
+    }
+
+    #play {
+      position: relative;
+      overflow: hidden;
+      width: 100%;
+      padding: 16px;
+      margin-top: 10px;
+      font-size: 1.05rem;
+      background: linear-gradient(
+        110deg,
+        #AD1457,
+        #EC4899,
+        #AD1457
+      );
+      box-shadow: 0 0 22px #EC70AD;
+      animation: pulse 2s infinite;
+    }
+
+    #play:hover {
+      transform: scale(1.04);
+    }
+
+    #play::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: linear-gradient(
+        110deg,
+        transparent 30%,
+        rgba(255,255,255,.75) 50%,
+        transparent 70%
+      );
+      background-size: 250% 100%;
+      animation: sweep 2.5s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% {
+        box-shadow: 0 0 15px #EC70AD;
       }
+
+      50% {
+        box-shadow: 0 0 35px #EC70AD;
+      }
+    }
+
+    @keyframes sweep {
+      from {
+        background-position: 150% 0;
+      }
+
+      to {
+        background-position: -150% 0;
+      }
+    }
+
+    #notice {
+      color: var(--accent);
+      font-weight: 600;
+      text-align: center;
+    }
+
+    /* ---------- Candy matching mini-game ---------- */
+
+    #game-panel {
+      padding: 20px;
+      text-align: center;
+    }
+
+    #game-panel h2 {
+      color: var(--accent);
+      margin-top: 0;
+      margin-bottom: 8px;
+    }
+
+    #game-panel p {
+      font-size: .85rem;
+    }
+
+    #score {
+      font-size: 1rem !important;
+      font-weight: 700;
+      color: var(--accent);
+      margin-bottom: 5px;
+    }
+
+    #progress {
+      width: 100%;
+      height: 12px;
+      border: none;
+      border-radius: 999px;
+      overflow: hidden;
+      background: #FCE4EC;
+      accent-color: #AD1457;
+    }
+
+    #progress::-webkit-progress-bar {
+      background: #FCE4EC;
+      border-radius: 999px;
+    }
+
+    #progress::-webkit-progress-value {
+      background: linear-gradient(
+        90deg,
+        #F48FB1,
+        #AD1457
+      );
+      border-radius: 999px;
+    }
+
+    #progress::-moz-progress-bar {
+      background: linear-gradient(
+        90deg,
+        #F48FB1,
+        #AD1457
+      );
+      border-radius: 999px;
+    }
+
+    #board {
+      display: grid;
+      grid-template-columns: repeat(6,minmax(0,1fr));
+      gap: 5px;
+      margin: 16px 0;
+      padding: 8px;
+      background: rgba(173,20,87,.08);
+      border-radius: 14px;
+    }
+
+    #board button {
+      padding: 0;
+      aspect-ratio: 1;
+      min-width: 0;
+      border-radius: 9px;
+      background: linear-gradient(
+        135deg,
+        #FFF5FA,
+        #F8BBD0
+      );
+      font-size: clamp(18px,3vw,27px);
+      box-shadow:
+        inset 0 2px 5px white,
+        0 3px 5px rgba(173,20,87,.12);
+      line-height: 1;
+      transition:
+        transform .15s,
+        background .15s;
+    }
+
+    #board button:hover {
+      transform: scale(1.08);
+    }
+
+    #board button.chosen {
+      outline: 3px solid #AD1457;
+      outline-offset: -2px;
+      background: #F48FB1;
+      transform: scale(.92);
+    }
+
+    #board button.matched {
+      animation: candyPop .26s both;
+    }
+
+    @keyframes candyPop {
+      0% {
+        transform: scale(1);
+        opacity: 1;
+      }
+
+      50% {
+        transform: scale(1.2);
+        filter: brightness(1.8);
+      }
+
+      100% {
+        transform: scale(.15);
+        opacity: 0;
+      }
+    }
+
+    #game-message {
+      min-height: 40px;
+      font-weight: 600;
+      color: var(--accent);
+    }
+
+    .game-controls {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .game-controls button {
+      font-size: .85rem;
+    }
+
+    #cancel {
+      background: #F8BBD0;
+      color: #AD1457;
+    }
+
+    /* ---------- Victory animation ---------- */
+
+    .victory {
+      animation: victoryGlow .7s ease;
+    }
+
+    @keyframes victoryGlow {
+      0% {
+        transform: scale(.92);
+        opacity: 0;
+        box-shadow: 0 0 50px #EC70AD;
+      }
+
+      100% {
+        transform: scale(1);
+        opacity: 1;
+        box-shadow: 0 12px 40px rgba(173,20,87,.15);
+      }
+    }
+
+    .victory-banner {
+      background: linear-gradient(
+        135deg,
+        #FCE4EC,
+        #F8BBD0
+      );
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 16px;
+      text-align: center;
+      color: #AD1457;
+      font-weight: 700;
+    }
+
+    /* ---------- Unlocked posting form ---------- */
+
+    form {
+      padding: 1.25rem;
     }
 
     form h2 {
@@ -158,7 +446,9 @@
       margin: .75rem 0 .25rem;
     }
 
-    input, select, textarea {
+    input,
+    select,
+    textarea {
       width: 100%;
       padding: .55rem .65rem;
       border: 1px solid #F8BBD0;
@@ -184,32 +474,13 @@
       resize: vertical;
     }
 
-    button {
-      font: inherit;
-      cursor: pointer;
-      border: none;
-      border-radius: 999px;
-      padding: .55rem 1.1rem;
-      background: var(--accent);
-      color: white;
-      font-weight: 600;
-      transition:
-        background .2s,
-        transform .2s;
-    }
-
-    button:hover:not(:disabled) {
-      background: #880E4F;
-    }
-
-    button:disabled {
-      opacity: .5;
-      cursor: default;
-    }
-
     form button {
       margin-top: 1rem;
       width: 100%;
+    }
+
+    form button:hover:not(:disabled) {
+      background: #880E4F;
     }
 
     #status {
@@ -220,18 +491,13 @@
     }
 
     #status.error {
-      color: #b91c1c;
+      color: #B91C1C;
     }
 
-    /* ---------- Frosted-glass post cards ---------- */
+    /* ---------- Post cards ---------- */
 
     .post {
-      background: var(--card);
-      border-radius: var(--radius);
       padding: 1.2rem;
-      border: 1px solid rgba(255,255,255,.85);
-      backdrop-filter: blur(18px);
-      -webkit-backdrop-filter: blur(18px);
       display: flex;
       flex-direction: column;
       gap: .5rem;
@@ -312,7 +578,7 @@
 
     #wall {
       display: grid;
-      grid-template-columns: minmax(0, 1fr);
+      grid-template-columns: minmax(0,1fr);
       perspective: 1200px;
       overflow: hidden;
       padding: 35px 0;
@@ -328,18 +594,14 @@
       min-height: 240px;
       overflow: auto;
       position: relative;
-
       box-shadow: 0 18px 40px rgba(173,20,87,.25);
-
       transform: translateX(0) rotateY(0) scale(1);
       opacity: 1;
       z-index: 3;
-
       transition:
-        transform .75s cubic-bezier(.22, 1, .36, 1),
+        transform .75s cubic-bezier(.22,1,.36,1),
         opacity .75s ease,
-        box-shadow .75s ease,
-        filter .75s ease;
+        box-shadow .75s ease;
     }
 
     #wall .post.side-left {
@@ -347,9 +609,7 @@
         translateX(-55%)
         rotateY(35deg)
         scale(.78);
-
       opacity: .4;
-      filter: brightness(.96);
       z-index: 1;
       pointer-events: none;
     }
@@ -359,9 +619,7 @@
         translateX(55%)
         rotateY(-35deg)
         scale(.78);
-
       opacity: .4;
-      filter: brightness(.96);
       z-index: 1;
       pointer-events: none;
     }
@@ -370,119 +628,14 @@
       display: none;
     }
 
-    /* ---------- Incoming card animations ---------- */
-
-    #wall .post.slide-in-right {
-      animation:
-        slideInRight .75s cubic-bezier(.22, 1, .36, 1);
-    }
-
-    @keyframes slideInRight {
-      from {
-        transform:
-          translateX(55%)
-          rotateY(-35deg)
-          scale(.78);
-
-        opacity: .2;
-        filter: brightness(1.3) blur(3px);
-      }
-
-      to {
-        transform:
-          translateX(0)
-          rotateY(0)
-          scale(1);
-
-        opacity: 1;
-        filter: brightness(1) blur(0);
-      }
-    }
-
-    #wall .post.slide-in-left {
-      animation:
-        slideInLeft .75s cubic-bezier(.22, 1, .36, 1);
-    }
-
-    @keyframes slideInLeft {
-      from {
-        transform:
-          translateX(-55%)
-          rotateY(35deg)
-          scale(.78);
-
-        opacity: .2;
-        filter: brightness(1.3) blur(3px);
-      }
-
-      to {
-        transform:
-          translateX(0)
-          rotateY(0)
-          scale(1);
-
-        opacity: 1;
-        filter: brightness(1) blur(0);
-      }
-    }
-
-    /* ---------- Outgoing card animations ---------- */
-
-    #wall .post.slide-out-left {
-      animation:
-        slideOutLeft .75s cubic-bezier(.22, 1, .36, 1);
-    }
-
-    @keyframes slideOutLeft {
-      from {
-        transform: translateX(0) scale(1);
-        opacity: 1;
-        filter: brightness(1);
-      }
-
-      to {
-        transform:
-          translateX(-55%)
-          rotateY(35deg)
-          scale(.78);
-
-        opacity: .4;
-        filter: brightness(1.15);
-      }
-    }
-
-    #wall .post.slide-out-right {
-      animation:
-        slideOutRight .75s cubic-bezier(.22, 1, .36, 1);
-    }
-
-    @keyframes slideOutRight {
-      from {
-        transform: translateX(0) scale(1);
-        opacity: 1;
-        filter: brightness(1);
-      }
-
-      to {
-        transform:
-          translateX(55%)
-          rotateY(-35deg)
-          scale(.78);
-
-        opacity: .4;
-        filter: brightness(1.15);
-      }
-    }
-
     /* ---------- Pearlescent shimmer ---------- */
 
-    #wall .post.shimmer::after {
+    #wall .post.shine::after {
       content: "";
       position: absolute;
       inset: 0;
       border-radius: inherit;
       pointer-events: none;
-
       background: linear-gradient(
         115deg,
         transparent 15%,
@@ -491,7 +644,6 @@
         rgba(255,192,220,.25) 65%,
         transparent 85%
       );
-
       background-size: 250% 100%;
       animation: shimmerSweep .95s ease-out both;
     }
@@ -516,37 +668,7 @@
       }
     }
 
-    #wall .post.shimmer-out::after {
-      content: "";
-      position: absolute;
-      inset: 0;
-      border-radius: inherit;
-      pointer-events: none;
-
-      background: linear-gradient(
-        115deg,
-        transparent 20%,
-        rgba(255,255,255,.6) 50%,
-        transparent 80%
-      );
-
-      background-size: 250% 100%;
-      animation: shimmerOut .75s ease-out both;
-    }
-
-    @keyframes shimmerOut {
-      0% {
-        background-position: -100% 0;
-        opacity: .7;
-      }
-
-      100% {
-        background-position: 150% 0;
-        opacity: 0;
-      }
-    }
-
-    /* ---------- Carousel navigation arrows ---------- */
+    /* ---------- Carousel navigation ---------- */
 
     .carousel-controls {
       display: flex;
@@ -559,16 +681,10 @@
     .carousel-controls button {
       font-size: 1.4rem;
       box-shadow: 0 5px 15px rgba(173,20,87,.2);
-
-      transition:
-        transform .25s ease,
-        box-shadow .25s ease,
-        background .25s ease;
     }
 
     .carousel-controls button:hover:not(:disabled) {
       transform: scale(1.12);
-
       box-shadow:
         0 0 15px rgba(255,255,255,.9),
         0 0 30px rgba(173,20,87,.4);
@@ -660,53 +776,146 @@
 
   <main>
 
-    <!-- New post form -->
+    <div id="posting-area">
 
-    <form id="post-form">
+      <!-- Initial locked posting screen -->
 
-      <h2>Add your work</h2>
+      <section id="gate">
 
-      <label for="author">First name</label>
-      <input id="author" maxlength="30" required />
+        <div class="candy-decoration">
+          🍬 🍓 🍇
+        </div>
 
-      <label for="kind">What is it?</label>
+        <h2>Unlock your post</h2>
 
-      <!-- DATABASE: do not change the value="..." parts. The database only
-           accepts these five values. You CAN change the visible words. -->
+        <p>
+          Want to share your work? Complete the Candy
+          Challenge to unlock the posting form!
+        </p>
 
-      <select id="kind">
-        <option value="story">Story</option>
-        <option value="song">Song / video</option>
-        <option value="image">Image</option>
-        <option value="data">Data website</option>
-        <option value="other">Other</option>
-      </select>
+        <button id="play" type="button">
+          ✨ Play to Post ✨
+        </button>
 
-      <label for="title">Title</label>
-      <input id="title" maxlength="100" required />
+        <p id="notice" role="status"></p>
 
-      <label for="body">
-        Text (optional — an excerpt, a description…)
-      </label>
+      </section>
 
-      <textarea id="body" maxlength="2000"></textarea>
+      <!-- Candy matching game -->
 
-      <label for="link">
-        Link (optional, must start with https://)
-      </label>
+      <section id="game-panel" hidden>
 
-      <input
-        id="link"
-        type="url"
-        maxlength="500"
-        placeholder="https://…"
-      />
+        <h2>🍬 Candy Challenge</h2>
 
-      <button type="submit">Post to the wall</button>
+        <p>
+          Swap two neighboring candies to match
+          three or more in a row or column.
+          Earn 150 points to unlock your post!
+        </p>
 
-      <div id="status"></div>
+        <p id="score" role="status">
+          0 / 150 points
+        </p>
 
-    </form>
+        <progress
+          id="progress"
+          max="150"
+          value="0"
+        ></progress>
+
+        <div
+          id="board"
+          aria-label="Candy matching board"
+        ></div>
+
+        <p
+          id="game-message"
+          role="status"
+        ></p>
+
+        <div class="game-controls">
+
+          <button id="restart" type="button">
+            Restart
+          </button>
+
+          <button id="cancel" type="button">
+            Back
+          </button>
+
+        </div>
+
+      </section>
+
+      <!-- Posting form: hidden until the game is won -->
+
+      <form id="post-form" hidden>
+
+        <div class="victory-banner">
+          🏆 You won! Posting unlocked!
+        </div>
+
+        <h2>Add your work</h2>
+
+        <label for="author">First name</label>
+
+        <input
+          id="author"
+          maxlength="30"
+          required
+        />
+
+        <label for="kind">What is it?</label>
+
+        <!-- DATABASE: do not change the value="..." parts.
+             The database only accepts these five values.
+             You CAN change the visible words. -->
+
+        <select id="kind">
+          <option value="story">Story</option>
+          <option value="song">Song / video</option>
+          <option value="image">Image</option>
+          <option value="data">Data website</option>
+          <option value="other">Other</option>
+        </select>
+
+        <label for="title">Title</label>
+
+        <input
+          id="title"
+          maxlength="100"
+          required
+        />
+
+        <label for="body">
+          Text (optional — an excerpt, a description…)
+        </label>
+
+        <textarea
+          id="body"
+          maxlength="2000"
+        ></textarea>
+
+        <label for="link">
+          Link (optional, must start with https://)
+        </label>
+
+        <input
+          id="link"
+          type="url"
+          maxlength="500"
+          placeholder="https://…"
+        />
+
+        <button type="submit">
+          Post to the wall
+        </button>
+
+        <div id="status" role="status"></div>
+
+      </form>
+
+    </div>
 
     <!-- 3D post carousel -->
 
@@ -747,10 +956,14 @@
 
   <script>
 
-    const canvas = document.getElementById("wave-background");
-    const ctx = canvas.getContext("2d");
+    (() => {
 
-    if (ctx) {
+      const canvas =
+        document.getElementById("wave-background");
+
+      const ctx = canvas.getContext("2d");
+
+      if (!ctx) return;
 
       let width = window.innerWidth;
       let height = window.innerHeight;
@@ -780,31 +993,26 @@
         canvas.width = width * ratio;
         canvas.height = height * ratio;
 
-        canvas.style.width = width + "px";
-        canvas.style.height = height + "px";
-
-        ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
-      }
-
-      resizeCanvas();
-
-      window.addEventListener("resize", () => {
-
-        resizeCanvas();
+        ctx.setTransform(ratio,0,0,ratio,0,0);
 
         if (reducedMotion) {
           drawBackground(0);
         }
-      });
+      }
 
-      window.addEventListener("pointermove", (event) => {
+      window.addEventListener(
+        "resize",
+        resizeCanvas
+      );
+
+      window.addEventListener("pointermove", event => {
 
         mouseX = event.clientX;
         mouseY = event.clientY;
 
       }, { passive: true });
 
-      window.addEventListener("pointerdown", (event) => {
+      window.addEventListener("pointerdown", event => {
 
         if (reducedMotion) return;
 
@@ -828,30 +1036,26 @@
         smoothX += (mouseX - smoothX) * .045;
         smoothY += (mouseY - smoothY) * .045;
 
-        ctx.clearRect(0, 0, width, height);
-
-        // Soft pink base gradient
+        ctx.clearRect(0,0,width,height);
 
         const base = ctx.createLinearGradient(
-          0, 0, width, height
+          0,0,width,height
         );
 
-        base.addColorStop(0, "#FFF0F5");
-        base.addColorStop(.45, "#F8BBD0");
-        base.addColorStop(1, "#EAA0BC");
+        base.addColorStop(0,"#FFF0F5");
+        base.addColorStop(.45,"#F8BBD0");
+        base.addColorStop(1,"#EAA0BC");
 
         ctx.fillStyle = base;
-        ctx.fillRect(0, 0, width, height);
-
-        // Multiple layers of flowing liquid waves
+        ctx.fillRect(0,0,width,height);
 
         const colors = [
-          ["#FFF5FA", "#F8BBD0"],
-          ["#FCE4EC", "#F48FB1"],
-          ["#F8BBD0", "#E879A5"],
-          ["#FCE4EC", "#EC91B5"],
-          ["#FFF0F6", "#F4ABC8"],
-          ["#F8BBD0", "#D96B9B"]
+          ["#FFF5FA","#F8BBD0"],
+          ["#FCE4EC","#F48FB1"],
+          ["#F8BBD0","#E879A5"],
+          ["#FCE4EC","#EC91B5"],
+          ["#FFF0F6","#F4ABC8"],
+          ["#F8BBD0","#D96B9B"]
         ];
 
         for (let i = 0; i < colors.length; i++) {
@@ -865,12 +1069,9 @@
             height * (.15 + i * .14);
 
           ctx.beginPath();
-
-          ctx.moveTo(0, height);
+          ctx.moveTo(0,height);
 
           for (let x = 0; x <= width + 8; x += 8) {
-
-            // Waves react to cursor position
 
             const distance = Math.abs(x - smoothX);
 
@@ -895,10 +1096,10 @@
               ) * 40 +
               mouseEffect;
 
-            ctx.lineTo(x, y);
+            ctx.lineTo(x,y);
           }
 
-          ctx.lineTo(width, height);
+          ctx.lineTo(width,height);
           ctx.closePath();
 
           const gradient = ctx.createLinearGradient(
@@ -908,14 +1109,12 @@
             height
           );
 
-          gradient.addColorStop(0, colors[i][0]);
-          gradient.addColorStop(1, colors[i][1]);
+          gradient.addColorStop(0,colors[i][0]);
+          gradient.addColorStop(1,colors[i][1]);
 
           ctx.globalAlpha = .62;
           ctx.fillStyle = gradient;
           ctx.fill();
-
-          // Soft highlights create a silky 3D effect
 
           ctx.globalAlpha = .22;
           ctx.strokeStyle = "#FFFFFF";
@@ -924,8 +1123,6 @@
         }
 
         ctx.globalAlpha = 1;
-
-        // Moving glow follows the cursor
 
         const glow = ctx.createRadialGradient(
           smoothX,
@@ -952,9 +1149,7 @@
         );
 
         ctx.fillStyle = glow;
-        ctx.fillRect(0, 0, width, height);
-
-        // Click-generated ripples
+        ctx.fillRect(0,0,width,height);
 
         for (let i = ripples.length - 1; i >= 0; i--) {
 
@@ -964,7 +1159,8 @@
           ripple.opacity -= .009;
 
           if (ripple.opacity <= 0) {
-            ripples.splice(i, 1);
+
+            ripples.splice(i,1);
             continue;
           }
 
@@ -990,12 +1186,13 @@
         }
       }
 
-      if (reducedMotion) {
-        drawBackground(0);
-      } else {
+      resizeCanvas();
+
+      if (!reducedMotion) {
         requestAnimationFrame(drawBackground);
       }
-    }
+
+    })();
 
   </script>
 
@@ -1031,11 +1228,493 @@
 
     const db = createClient(SUPABASE_URL, SUPABASE_KEY);
 
-    // All posts we know about, keyed by id.
+    /* ==========================================================
+       CANDY MATCHING MINI-GAME
+       ========================================================== */
+
+    const gate = document.getElementById("gate");
+
+    const gamePanel =
+      document.getElementById("game-panel");
+
+    const boardEl =
+      document.getElementById("board");
+
+    const playButton =
+      document.getElementById("play");
+
+    const candies = [
+      "🍒",
+      "🍋",
+      "🍇",
+      "🍬",
+      "🍓",
+      "🍊"
+    ];
+
+    const BOARD_SIZE = 6;
+    const WIN_SCORE = 150;
+
+    let board = [];
+    let score = 0;
+    let chosen = -1;
+    let busy = false;
+    let unlocked = false;
+    let session = 0;
+
+    function randomCandy() {
+
+      return Math.floor(
+        Math.random() * candies.length
+      );
+    }
+
+    function swap(a,b) {
+
+      [board[a],board[b]] =
+        [board[b],board[a]];
+    }
+
+    // Find every candy belonging to a match of three or more.
+
+    function matches() {
+
+      const found = new Set();
+
+      for (let row = 0; row < BOARD_SIZE; row++) {
+
+        for (let col = 0; col < BOARD_SIZE; col++) {
+
+          const i = row * BOARD_SIZE + col;
+          const value = board[i];
+
+          // Horizontal matches
+
+          if (
+            col < BOARD_SIZE - 2 &&
+            value === board[i + 1] &&
+            value === board[i + 2]
+          ) {
+
+            found.add(i);
+            found.add(i + 1);
+            found.add(i + 2);
+          }
+
+          // Vertical matches
+
+          if (
+            row < BOARD_SIZE - 2 &&
+            value === board[i + BOARD_SIZE] &&
+            value === board[i + BOARD_SIZE * 2]
+          ) {
+
+            found.add(i);
+            found.add(i + BOARD_SIZE);
+            found.add(i + BOARD_SIZE * 2);
+          }
+        }
+      }
+
+      return found;
+    }
+
+    // Check whether at least one valid move remains.
+
+    function possibleMove() {
+
+      for (let i = 0; i < board.length; i++) {
+
+        const neighbors = [
+          i % BOARD_SIZE < BOARD_SIZE - 1
+            ? i + 1
+            : -1,
+
+          i < BOARD_SIZE * (BOARD_SIZE - 1)
+            ? i + BOARD_SIZE
+            : -1
+        ];
+
+        for (const j of neighbors) {
+
+          if (j < 0) continue;
+
+          swap(i,j);
+
+          const valid = matches().size > 0;
+
+          swap(i,j);
+
+          if (valid) return true;
+        }
+      }
+
+      return false;
+    }
+
+    // Generate a randomized board with no existing matches.
+
+    function freshBoard() {
+
+      do {
+
+        board = [];
+
+        for (
+          let i = 0;
+          i < BOARD_SIZE * BOARD_SIZE;
+          i++
+        ) {
+
+          let value;
+
+          do {
+
+            value = randomCandy();
+
+          } while (
+
+            (
+              i % BOARD_SIZE >= 2 &&
+              board[i - 1] === value &&
+              board[i - 2] === value
+            )
+
+            ||
+
+            (
+              i >= BOARD_SIZE * 2 &&
+              board[i - BOARD_SIZE] === value &&
+              board[i - BOARD_SIZE * 2] === value
+            )
+          );
+
+          board.push(value);
+        }
+
+      } while (!possibleMove());
+    }
+
+    // Display the candy board.
+
+    function paintBoard(marked = new Set()) {
+
+      boardEl.replaceChildren();
+
+      board.forEach((value,i) => {
+
+        const button = document.createElement("button");
+
+        button.type = "button";
+        button.textContent = candies[value];
+
+        button.setAttribute(
+          "aria-label",
+          `Candy ${candies[value]}, row ${
+            Math.floor(i / BOARD_SIZE) + 1
+          }, column ${
+            i % BOARD_SIZE + 1
+          }`
+        );
+
+        button.setAttribute(
+          "aria-pressed",
+          String(i === chosen)
+        );
+
+        button.classList.toggle(
+          "chosen",
+          i === chosen
+        );
+
+        button.classList.toggle(
+          "matched",
+          marked.has(i)
+        );
+
+        button.addEventListener("click", () => {
+          pickCandy(i);
+        });
+
+        boardEl.append(button);
+      });
+
+      document.getElementById("score").textContent =
+        `${score} / ${WIN_SCORE} points`;
+
+      document.getElementById("progress").value =
+        Math.min(score,WIN_SCORE);
+    }
+
+    function gameMessage(text) {
+
+      document.getElementById(
+        "game-message"
+      ).textContent = text;
+    }
+
+    function wait(ms) {
+
+      return new Promise(resolve => {
+        setTimeout(resolve,ms);
+      });
+    }
+
+    // Start or restart the mini-game.
+
+    function startGame() {
+
+      session++;
+
+      unlocked = false;
+      busy = false;
+      score = 0;
+      chosen = -1;
+
+      freshBoard();
+
+      gate.hidden = true;
+      form.hidden = true;
+      gamePanel.hidden = false;
+
+      document.getElementById("notice").textContent = "";
+
+      gameMessage(
+        "Choose a candy, then a neighboring candy."
+      );
+
+      paintBoard();
+
+      boardEl.firstElementChild?.focus();
+    }
+
+    // Drop new candies into empty spaces.
+
+    function refillBoard(hit) {
+
+      for (let col = 0; col < BOARD_SIZE; col++) {
+
+        const keep = [];
+
+        for (
+          let row = BOARD_SIZE - 1;
+          row >= 0;
+          row--
+        ) {
+
+          const i = row * BOARD_SIZE + col;
+
+          if (!hit.has(i)) {
+            keep.push(board[i]);
+          }
+        }
+
+        for (
+          let row = BOARD_SIZE - 1;
+          row >= 0;
+          row--
+        ) {
+
+          board[row * BOARD_SIZE + col] =
+            keep[BOARD_SIZE - 1 - row] ??
+            randomCandy();
+        }
+      }
+    }
+
+    // Handle candy selection and matching.
+
+    async function pickCandy(i) {
+
+      if (busy || unlocked) return;
+
+      // Select the first candy.
+
+      if (chosen < 0 || chosen === i) {
+
+        chosen = chosen === i ? -1 : i;
+
+        paintBoard();
+
+        boardEl.children[i]?.focus();
+
+        return;
+      }
+
+      const first = chosen;
+
+      chosen = -1;
+
+      // Only allow neighboring candies to swap.
+
+      const distance =
+        Math.abs(
+          Math.floor(first / BOARD_SIZE) -
+          Math.floor(i / BOARD_SIZE)
+        )
+        +
+        Math.abs(
+          first % BOARD_SIZE -
+          i % BOARD_SIZE
+        );
+
+      if (distance !== 1) {
+
+        chosen = i;
+
+        paintBoard();
+
+        boardEl.children[i]?.focus();
+
+        return;
+      }
+
+      busy = true;
+
+      const token = session;
+
+      swap(first,i);
+
+      paintBoard();
+
+      let hit = matches();
+
+      // Reverse swaps that do not produce a match.
+
+      if (!hit.size) {
+
+        await wait(180);
+
+        if (token !== session) return;
+
+        swap(first,i);
+
+        gameMessage(
+          "No match — try another swap!"
+        );
+
+        paintBoard();
+
+        busy = false;
+
+        boardEl.children[i]?.focus();
+
+        return;
+      }
+
+      // Process matches and cascading matches.
+
+      while (hit.size) {
+
+        const earned = hit.size * 10;
+
+        score += earned;
+
+        gameMessage(
+          `Sweet match! +${earned} points!`
+        );
+
+        paintBoard(hit);
+
+        await wait(260);
+
+        if (token !== session) return;
+
+        refillBoard(hit);
+
+        paintBoard();
+
+        // Victory: unlock the posting form.
+
+        if (score >= WIN_SCORE) {
+
+          gameMessage(
+            "🏆 You won! Your post is unlocked!"
+          );
+
+          await wait(650);
+
+          if (token !== session) return;
+
+          unlocked = true;
+
+          gamePanel.hidden = true;
+          form.hidden = false;
+
+          form.classList.remove("victory");
+
+          void form.offsetWidth;
+
+          form.classList.add("victory");
+
+          statusEl.className = "";
+          statusEl.textContent =
+            "Congratulations! You can now share your work.";
+
+          document.getElementById("author").focus();
+
+          busy = false;
+
+          return;
+        }
+
+        hit = matches();
+      }
+
+      // Automatically reshuffle if no moves remain.
+
+      if (!possibleMove()) {
+
+        freshBoard();
+
+        gameMessage(
+          "No moves left — candies reshuffled!"
+        );
+
+      } else {
+
+        gameMessage(
+          "Sweet match! Keep going!"
+        );
+      }
+
+      paintBoard();
+
+      busy = false;
+
+      boardEl.children[i]?.focus();
+    }
+
+    // Mini-game buttons.
+
+    playButton.addEventListener(
+      "click",
+      startGame
+    );
+
+    document.getElementById("restart")
+      .addEventListener("click",startGame);
+
+    document.getElementById("cancel")
+      .addEventListener("click",() => {
+
+        session++;
+
+        busy = false;
+        unlocked = false;
+
+        gamePanel.hidden = true;
+        form.hidden = true;
+        gate.hidden = false;
+
+        playButton.focus();
+      });
+
+    /* ==========================================================
+       POST CAROUSEL
+       ========================================================== */
 
     const posts = new Map();
-
-    // ---------- Carousel controls ----------
 
     let selectedKind = "all";
     let carouselIndex = 0;
@@ -1056,34 +1735,19 @@
       "(prefers-reduced-motion: reduce)"
     );
 
-    // Remove old animation classes
-
-    function clearAnimations() {
-
-      wall.querySelectorAll(".post").forEach(card => {
-
-        card.classList.remove(
-          "slide-in-left",
-          "slide-in-right",
-          "slide-out-left",
-          "slide-out-right",
-          "shimmer",
-          "shimmer-out"
-        );
-      });
-    }
-
-    // Move the carousel with sliding and shimmer effects
-
     function moveCarousel(direction) {
 
       const n = carouselPosts.length;
 
       if (n < 2 || isAnimating) return;
 
-      const cards = [...wall.querySelectorAll(".post")];
+      const cards = [
+        ...wall.querySelectorAll(".post")
+      ];
 
-      clearAnimations();
+      cards.forEach(card => {
+        card.classList.remove("shine");
+      });
 
       const outgoingCard = cards[carouselIndex];
 
@@ -1092,83 +1756,117 @@
 
       positionCards();
 
-      if (reducedCarouselMotion.matches) return;
-
       const incomingCard = cards[carouselIndex];
 
       if (!incomingCard) return;
 
-      isAnimating = true;
+      if (n === 2 && outgoingCard) {
 
-      // Outgoing card slides and shimmers away
-
-      if (outgoingCard) {
-
-        if (n === 2) {
-
-          outgoingCard.classList.toggle(
-            "side-left",
-            direction > 0
-          );
-
-          outgoingCard.classList.toggle(
-            "side-right",
-            direction < 0
-          );
-        }
-
-        outgoingCard.classList.add(
+        outgoingCard.classList.toggle(
+          "side-left",
           direction > 0
-            ? "slide-out-left"
-            : "slide-out-right",
-          "shimmer-out"
+        );
+
+        outgoingCard.classList.toggle(
+          "side-right",
+          direction < 0
         );
       }
 
-      // Restart the incoming animation
+      if (reducedCarouselMotion.matches) return;
+
+      isAnimating = true;
 
       void incomingCard.offsetWidth;
 
-      incomingCard.classList.add(
-        direction > 0
-          ? "slide-in-right"
-          : "slide-in-left",
-        "shimmer"
-      );
+      incomingCard.classList.add("shine");
 
-      // Allow the next transition after the shimmer finishes
+      if (outgoingCard) {
+
+        outgoingCard.classList.add("shine");
+
+        outgoingCard.animate(
+          [
+            {
+              transform: "translateX(0) rotateY(0) scale(1)",
+              opacity: 1
+            },
+
+            {
+              transform:
+                `translateX(${-direction * 55}%) rotateY(${direction * 35}deg) scale(.78)`,
+
+              opacity: .4
+            }
+          ],
+
+          {
+            duration: 750,
+            easing: "cubic-bezier(.22,1,.36,1)"
+          }
+        );
+      }
+
+      incomingCard.animate(
+        [
+          {
+            transform:
+              `translateX(${direction * 55}%) rotateY(${-direction * 35}deg) scale(.78)`,
+
+            opacity: .2,
+            filter: "brightness(1.3) blur(3px)"
+          },
+
+          {
+            transform:
+              "translateX(0) rotateY(0) scale(1)",
+
+            opacity: 1,
+            filter: "brightness(1) blur(0)"
+          }
+        ],
+
+        {
+          duration: 750,
+          easing: "cubic-bezier(.22,1,.36,1)"
+        }
+      );
 
       animationTimer = setTimeout(() => {
 
-        clearAnimations();
+        cards.forEach(card => {
+          card.classList.remove("shine");
+        });
 
         isAnimating = false;
 
-      }, 950);
+      },950);
     }
 
-    prevPost.addEventListener("click", () => {
+    prevPost.addEventListener("click",() => {
       moveCarousel(-1);
     });
 
-    nextPost.addEventListener("click", () => {
+    nextPost.addEventListener("click",() => {
       moveCarousel(1);
     });
 
-    // Keyboard navigation when focused on carousel controls
+    // Keyboard navigation.
 
     document.querySelector(".carousel-area")
-      .addEventListener("keydown", (event) => {
+      .addEventListener("keydown",event => {
 
         if (event.key === "ArrowLeft") {
 
           event.preventDefault();
+
           moveCarousel(-1);
         }
 
         if (event.key === "ArrowRight") {
 
           event.preventDefault();
+
           moveCarousel(1);
         }
       });
@@ -1177,74 +1875,90 @@
 
       const n = carouselPosts.length;
 
-      [...wall.querySelectorAll(".post")].forEach((card, i) => {
+      [...wall.querySelectorAll(".post")]
+        .forEach((card,i) => {
 
-        const offset =
-          (i - carouselIndex + n) % n;
+          const offset =
+            (i - carouselIndex + n) % n;
 
-        card.classList.toggle(
-          "side-right",
-          offset === 1
-        );
+          card.classList.toggle(
+            "side-right",
+            offset === 1
+          );
 
-        card.classList.toggle(
-          "side-left",
-          n > 2 && offset === n - 1
-        );
+          card.classList.toggle(
+            "side-left",
+            n > 2 && offset === n - 1
+          );
 
-        card.classList.toggle(
-          "offstage",
-          offset !== 0 &&
-          offset !== 1 &&
-          offset !== n - 1
-        );
+          card.classList.toggle(
+            "offstage",
+            offset !== 0 &&
+            offset !== 1 &&
+            offset !== n - 1
+          );
 
-        card.inert = offset !== 0;
-      });
+          card.inert = offset !== 0;
+        });
 
       carouselCount.textContent = n
         ? `${carouselIndex + 1} / ${n}`
         : "0 posts";
 
-      prevPost.disabled = nextPost.disabled = n < 2;
+      prevPost.disabled =
+        nextPost.disabled =
+        n < 2;
     }
 
-    // ---------- Category filtering ----------
+    /* ==========================================================
+       CATEGORY FILTERING
+       ========================================================== */
 
     const filterButtons =
       document.querySelectorAll(".filter");
 
-    filterButtons.forEach((button) => {
+    function updateFilterButtons() {
 
-      button.setAttribute(
-        "aria-pressed",
-        String(button.dataset.kind === selectedKind)
-      );
+      filterButtons.forEach(button => {
 
-      button.addEventListener("click", () => {
+        const active =
+          button.dataset.kind === selectedKind;
+
+        button.classList.toggle(
+          "active",
+          active
+        );
+
+        button.setAttribute(
+          "aria-pressed",
+          String(active)
+        );
+      });
+    }
+
+    updateFilterButtons();
+
+    filterButtons.forEach(button => {
+
+      button.addEventListener("click",() => {
 
         selectedKind = button.dataset.kind;
 
         carouselIndex = 0;
         carouselPosts = [];
 
-        filterButtons.forEach((btn) => {
-
-          btn.classList.remove("active");
-          btn.setAttribute("aria-pressed", "false");
-
-        });
-
-        button.classList.add("active");
-        button.setAttribute("aria-pressed", "true");
+        updateFilterButtons();
 
         drawWall();
       });
     });
 
-    // ---------- Showing posts ----------
+    /* ==========================================================
+       SHOWING POSTS
+       ========================================================== */
 
-    // Only allow real web links (blocks tricks like "javascript:" links).
+    // Only allow real web links
+    // (blocks tricks like "javascript:" links).
 
     function safeLink(url) {
 
@@ -1273,6 +1987,7 @@
     function renderPost(post) {
 
       const card = document.createElement("article");
+
       card.className = "post";
 
       const kind = document.createElement("span");
@@ -1330,37 +2045,43 @@
       }
 
       const footer = document.createElement("footer");
+
       const who = document.createElement("span");
 
-      const when = new Date(post.created_at).toLocaleString([], {
+      const when = new Date(
+        post.created_at
+      ).toLocaleString([],{
         dateStyle: "medium",
         timeStyle: "short"
       });
 
-      who.textContent = `${post.author} · ${when}`;
+      who.textContent =
+        `${post.author} · ${when}`;
 
       const likeBtn = document.createElement("button");
 
       likeBtn.className = "like";
+
       likeBtn.textContent = `♥ ${post.likes}`;
 
-      likeBtn.addEventListener("click", () => {
+      likeBtn.addEventListener("click",() => {
 
-        likePost(post.id, likeBtn);
-
+        likePost(post.id,likeBtn);
       });
 
-      footer.append(who, likeBtn);
+      footer.append(who,likeBtn);
+
       card.append(footer);
 
       return card;
     }
 
-    // ---------- Draw the carousel ----------
+    // Redraw the carousel.
 
     function drawWall() {
 
       clearTimeout(animationTimer);
+
       isAnimating = false;
 
       const currentId =
@@ -1374,17 +2095,16 @@
         )
 
         .sort(
-          (a, b) => new Date(b.created_at) -
-                    new Date(a.created_at)
+          (a,b) => new Date(b.created_at) -
+                   new Date(a.created_at)
         );
 
       const retained = carouselPosts.findIndex(
         post => post.id === currentId
       );
 
-      carouselIndex = retained >= 0
-        ? retained
-        : 0;
+      carouselIndex =
+        retained >= 0 ? retained : 0;
 
       wall.replaceChildren();
 
@@ -1393,7 +2113,9 @@
         const message = document.createElement("p");
 
         message.className = "empty";
-        message.textContent = "No posts in this category yet!";
+
+        message.textContent =
+          "No posts in this category yet!";
 
         wall.append(message);
 
@@ -1408,14 +2130,16 @@
       positionCards();
     }
 
-    // ---------- Talking to the database ----------
+    /* ==========================================================
+       TALKING TO THE DATABASE
+       ========================================================== */
 
     async function loadPosts() {
 
       const { data, error } = await db
         .from("posts")
         .select("*")
-        .order("created_at", { ascending: false })
+        .order("created_at",{ ascending: false })
         .limit(200);
 
       if (error) {
@@ -1425,7 +2149,9 @@
         const p = document.createElement("p");
 
         p.className = "empty";
-        p.textContent = "Couldn't load posts: " + error.message;
+
+        p.textContent =
+          "Couldn't load posts: " + error.message;
 
         wall.append(p);
 
@@ -1436,13 +2162,13 @@
 
       for (const post of data) {
 
-        posts.set(post.id, post);
+        posts.set(post.id,post);
       }
 
       drawWall();
     }
 
-    async function likePost(id, btn) {
+    async function likePost(id,btn) {
 
       btn.disabled = true;
 
@@ -1450,15 +2176,18 @@
       // We can't just change the likes number directly — the database
       // doesn't allow updates. (Why might that be a good rule?)
 
-      const { data, error } = await db.rpc("like_post", {
-        post_id: id
-      });
+      const { data, error } = await db.rpc(
+        "like_post",
+        { post_id: id }
+      );
 
       btn.disabled = false;
 
       if (error) {
 
-        alert("Couldn't like: " + error.message);
+        alert(
+          "Couldn't like: " + error.message
+        );
 
         return;
       }
@@ -1473,11 +2202,23 @@
       }
     }
 
-    form.addEventListener("submit", async (event) => {
+    /* ==========================================================
+       SUBMITTING AN UNLOCKED POST
+       ========================================================== */
+
+    form.addEventListener("submit",async event => {
 
       event.preventDefault();
 
-      const button = form.querySelector("button");
+      // Visitors must win the mini-game before posting.
+
+      if (!unlocked) return;
+
+      const button = form.querySelector(
+        'button[type="submit"]'
+      );
+
+      if (button.disabled) return;
 
       button.disabled = true;
 
@@ -1485,11 +2226,26 @@
       statusEl.textContent = "Posting…";
 
       const newPost = {
-        author: document.getElementById("author").value.trim(),
-        kind: document.getElementById("kind").value,
-        title: document.getElementById("title").value.trim(),
-        body: document.getElementById("body").value.trim() || null,
-        link: document.getElementById("link").value.trim() || null,
+
+        author: document.getElementById(
+          "author"
+        ).value.trim(),
+
+        kind: document.getElementById(
+          "kind"
+        ).value,
+
+        title: document.getElementById(
+          "title"
+        ).value.trim(),
+
+        body: document.getElementById(
+          "body"
+        ).value.trim() || null,
+
+        link: document.getElementById(
+          "link"
+        ).value.trim() || null
       };
 
       const { data, error } = await db
@@ -1503,34 +2259,105 @@
       if (error) {
 
         statusEl.className = "error";
-        statusEl.textContent = "Didn't work: " + error.message;
+
+        statusEl.textContent =
+          "Didn't work: " + error.message;
 
         return;
       }
 
       statusEl.textContent = "Posted! 🎉";
 
-      posts.set(data.id, data);
+      posts.set(data.id,data);
+
+      // Switch to All so the new post is always visible.
+
+      selectedKind = "all";
+
+      updateFilterButtons();
+
+      carouselPosts = [];
+      carouselIndex = 0;
 
       drawWall();
 
+      // Bring the newly submitted post to the center.
+
+      carouselIndex = Math.max(
+        0,
+        carouselPosts.findIndex(
+          post => post.id === data.id
+        )
+      );
+
+      positionCards();
+
+      // Make the new post shimmer.
+
+      const newCard = wall.querySelectorAll(
+        ".post"
+      )[carouselIndex];
+
+      if (newCard) {
+
+        newCard.classList.add("shine");
+
+        setTimeout(() => {
+
+          newCard.classList.remove("shine");
+
+        },950);
+      }
+
+      // Reset the mini-game requirement after posting.
+
+      unlocked = false;
+
+      form.hidden = true;
+      gamePanel.hidden = true;
+      gate.hidden = false;
+
+      document.getElementById(
+        "notice"
+      ).textContent =
+        "Posted successfully! 🎉 Play again to add another.";
+
+      playButton.focus();
+
       // Keep the name, clear the rest.
 
-      ["title", "body", "link"].forEach(
-        (f) => (document.getElementById(f).value = "")
-      );
+      ["title","body","link"].forEach(field => {
+
+        document.getElementById(field).value = "";
+      });
+
+      // Bring the newly submitted post into view.
+
+      wall.scrollIntoView({
+        behavior: reducedCarouselMotion.matches
+          ? "auto"
+          : "smooth",
+
+        block: "nearest"
+      });
     });
 
-    // ---------- Live updates ----------
+    /* ==========================================================
+       LIVE UPDATES
+       ========================================================== */
+
     // When ANYONE in class posts or likes, the database tells every open
     // page, so the wall updates without refreshing.
 
     db.channel("wall")
-      .on("postgres_changes", {
+
+      .on("postgres_changes",{
+
         event: "*",
         schema: "public",
         table: "posts"
-      }, (change) => {
+
+      },change => {
 
         if (change.eventType === "DELETE") {
 
@@ -1538,11 +2365,15 @@
 
         } else {
 
-          posts.set(change.new.id, change.new);
+          posts.set(
+            change.new.id,
+            change.new
+          );
         }
 
         drawWall();
       })
+
       .subscribe();
 
     loadPosts();
@@ -1551,6 +2382,7 @@
 
 </body>
 </html>
+
 
 
 
