@@ -9,7 +9,36 @@
        STYLE (CSS) — this controls how everything LOOKS.
        Easiest place to start: change the colors and fonts in :root below.
        ===================================================================== -->
-<style>
+/* Category filter buttons */
+
+#filters {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 1rem;
+  margin-bottom: 1rem;
+}
+
+.filter {
+  background: #F8BBD0;
+  color: #AD1457;
+  border: 2px solid #AD1457;
+  border-radius: 999px;
+  padding: .6rem 1.4rem;
+  font-weight: 600;
+  transition: background .2s, color .2s;
+}
+
+.filter:hover {
+  background: #F48FB1;
+}
+
+.filter.active {
+  background: #AD1457;
+  color: white;
+}
+  <style>
     :root {
       --bg: #FCE4EC;
       --card: #FFF5F8;
@@ -216,7 +245,14 @@
     <h1>Aanvi's Wall</h1>
     <p>Stories, songs, images and data sites made this semester.</p>
   </header>
-
+<nav id="filters">
+  <button type="button" class="filter active" data-kind="all">All</button>
+  <button type="button" class="filter" data-kind="story">Story</button>
+  <button type="button" class="filter" data-kind="song">Song</button>
+  <button type="button" class="filter" data-kind="image">Image</button>
+  <button type="button" class="filter" data-kind="data">Data</button>
+  <button type="button" class="filter" data-kind="other">Other</button>
+</nav>
   <main>
     <form id="post-form">
       <h2>Add your work</h2>
@@ -284,6 +320,23 @@
 
     // All posts we know about, keyed by id.
     const posts = new Map();
+    let selectedKind = "all";
+
+const filterButtons = document.querySelectorAll(".filter");
+
+filterButtons.forEach((button) => {
+  button.addEventListener("click", () => {
+    selectedKind = button.dataset.kind;
+
+    filterButtons.forEach((btn) => {
+      btn.classList.remove("active");
+    });
+
+    button.classList.add("active");
+
+    drawWall();
+  });
+});
 
     // ---------- Showing posts ----------
 
@@ -358,17 +411,31 @@
 
     // Redraw the whole wall, newest first.
     // TRY: sort by likes instead, or filter by kind.
-    function drawWall() {
-      const sorted = [...posts.values()].sort(
-        (a, b) => new Date(b.created_at) - new Date(a.created_at)
-      );
-      wall.replaceChildren();
-      if (sorted.length === 0) {
-        wall.innerHTML = '<p class="empty">No posts yet. Be the first!</p>';
-        return;
-      }
-      for (const post of sorted) wall.append(renderPost(post));
-    }
+   function drawWall() {
+  const sorted = [...posts.values()]
+    .filter((post) => {
+      return selectedKind === "all" ||
+             post.kind === selectedKind;
+    })
+    .sort(
+      (a, b) => new Date(b.created_at) -
+                new Date(a.created_at)
+    );
+
+  wall.replaceChildren();
+
+  if (sorted.length === 0) {
+    const message = document.createElement("p");
+    message.className = "empty";
+    message.textContent = "No posts in this category yet!";
+    wall.append(message);
+    return;
+  }
+
+  for (const post of sorted) {
+    wall.append(renderPost(post));
+  }
+}
 
     // ---------- Talking to the database ----------
 
