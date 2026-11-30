@@ -9,15 +9,17 @@
   <style>
     :root {
       --bg: #FCE4EC;
-      --card: #FFF5F8;
+      --card: rgba(255, 245, 248, .88);
       --ink: #4A1530;
       --muted: #9C5270;
       --accent: #AD1457;
-      --radius: 14px;
+      --radius: 18px;
       --font: system-ui, -apple-system, "Segoe UI", sans-serif;
     }
 
-    * { box-sizing: border-box; }
+    * {
+      box-sizing: border-box;
+    }
 
     body {
       margin: 0;
@@ -25,7 +27,23 @@
       background: var(--bg);
       color: var(--ink);
       line-height: 1.5;
+      min-height: 100vh;
+      isolation: isolate;
     }
+
+    /* ---------- Interactive liquid background ---------- */
+
+    #wave-background {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: -1;
+      pointer-events: none;
+    }
+
+    /* ---------- Website heading ---------- */
 
     header {
       padding: 2rem 1rem 1rem;
@@ -34,16 +52,19 @@
 
     header h1 {
       margin: 0;
-      font-size: 2.2rem;
+      font-size: 2.8rem;
       color: var(--accent);
+      text-shadow: 0 3px 15px rgba(255,255,255,.8);
     }
 
     header p {
       margin: .25rem 0 0;
-      color: var(--muted);
+      color: var(--ink);
+      font-size: 1.2rem;
+      font-weight: 500;
     }
 
-    /* Category filter buttons */
+    /* ---------- Category filter buttons ---------- */
 
     #filters {
       display: flex;
@@ -57,23 +78,26 @@
     }
 
     #filters .filter {
-      background: #F8BBD0;
+      background: rgba(255, 218, 232, .85);
       color: #AD1457;
       border: 2px solid #AD1457;
       border-radius: 999px;
       padding: .6rem 1.4rem;
       font-weight: 600;
-      transition: background .2s, color .2s;
+      backdrop-filter: blur(12px);
+      transition: background .2s, color .2s, transform .2s;
     }
 
     #filters .filter:hover {
       background: #F48FB1;
+      transform: translateY(-3px);
     }
 
     #filters .filter.active,
     #filters .filter:active {
       background: #AD1457;
       color: white;
+      box-shadow: 0 5px 18px rgba(173,20,87,.25);
     }
 
     #filters .filter:focus-visible {
@@ -82,28 +106,40 @@
     }
 
     main {
-      max-width: 1100px;
+      max-width: 1200px;
       margin: 0 auto;
       padding: 1rem;
       display: grid;
-      grid-template-columns: 320px 1fr;
+      grid-template-columns: 320px minmax(0, 1fr);
       gap: 1.5rem;
       align-items: start;
     }
 
     @media (max-width: 800px) {
-      main { grid-template-columns: 1fr; }
+      main {
+        grid-template-columns: 1fr;
+      }
     }
 
-    /* ---------- The "new post" form ---------- */
+    /* ---------- The new post form ---------- */
 
     form {
       background: var(--card);
       padding: 1.25rem;
       border-radius: var(--radius);
-      box-shadow: 0 1px 3px rgba(173,20,87,.12);
+      box-shadow: 0 12px 40px rgba(173,20,87,.15);
+      border: 1px solid rgba(255,255,255,.8);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
       position: sticky;
       top: 1rem;
+    }
+
+    @media (max-width: 800px) {
+      form {
+        position: relative;
+        top: 0;
+      }
     }
 
     form h2 {
@@ -125,8 +161,17 @@
       border: 1px solid #F8BBD0;
       border-radius: 8px;
       font: inherit;
-      background: #FFFAFC;
+      background: rgba(255,255,255,.8);
       color: var(--ink);
+      transition: box-shadow .2s, border-color .2s;
+    }
+
+    input:focus,
+    select:focus,
+    textarea:focus {
+      outline: none;
+      border-color: #AD1457;
+      box-shadow: 0 0 0 3px rgba(173,20,87,.12);
     }
 
     textarea {
@@ -143,11 +188,16 @@
       background: var(--accent);
       color: white;
       font-weight: 600;
+      transition: background .2s, transform .2s;
+    }
+
+    button:hover:not(:disabled) {
+      background: #880E4F;
     }
 
     button:disabled {
       opacity: .5;
-      cursor: wait;
+      cursor: default;
     }
 
     form button {
@@ -171,11 +221,14 @@
     .post {
       background: var(--card);
       border-radius: var(--radius);
-      padding: 1rem 1.1rem;
-      box-shadow: 0 1px 3px rgba(173,20,87,.12);
+      padding: 1.2rem;
+      border: 1px solid rgba(255,255,255,.85);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
       display: flex;
       flex-direction: column;
-      gap: .4rem;
+      gap: .5rem;
+      overflow-wrap: anywhere;
     }
 
     .post .kind {
@@ -184,7 +237,7 @@
       text-transform: uppercase;
       letter-spacing: .06em;
       font-weight: 700;
-      padding: .15rem .55rem;
+      padding: .2rem .65rem;
       border-radius: 999px;
       background: #F8BBD0;
       color: var(--accent);
@@ -192,7 +245,7 @@
 
     .post h3 {
       margin: 0;
-      font-size: 1.1rem;
+      font-size: 1.3rem;
       color: var(--accent);
     }
 
@@ -203,7 +256,7 @@
 
     .post img {
       width: 100%;
-      border-radius: 8px;
+      border-radius: 10px;
     }
 
     .post a {
@@ -216,6 +269,7 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
+      gap: 8px;
       font-size: .8rem;
       color: var(--muted);
       padding-top: .5rem;
@@ -226,12 +280,21 @@
       color: var(--accent);
       border: 1px solid currentColor;
       padding: .2rem .7rem;
+      flex-shrink: 0;
+    }
+
+    .like:hover:not(:disabled) {
+      background: #AD1457;
+      color: white;
     }
 
     .empty {
-      color: var(--muted);
+      color: var(--ink);
       text-align: center;
       grid-column: 1 / -1;
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 1rem;
     }
 
     /* ---------- 3D carousel ---------- */
@@ -245,7 +308,7 @@
       grid-template-columns: minmax(0, 1fr);
       perspective: 1000px;
       overflow: hidden;
-      padding: 24px 0;
+      padding: 30px 0;
       align-items: center;
       isolation: isolate;
     }
@@ -256,8 +319,8 @@
       justify-self: center;
       max-height: 65vh;
       overflow: auto;
-      min-height: 220px;
-      box-shadow: 0 12px 30px rgba(173,20,87,.22);
+      min-height: 240px;
+      box-shadow: 0 18px 40px rgba(173,20,87,.25);
       transition: transform .45s ease, opacity .45s ease;
       transform: translateX(0) scale(1);
       z-index: 3;
@@ -291,15 +354,15 @@
 
     .carousel-controls button {
       font-size: 1.4rem;
-    }
-
-    .carousel-controls button:disabled {
-      cursor: default;
+      box-shadow: 0 5px 15px rgba(173,20,87,.2);
     }
 
     #carousel-count {
-      color: var(--muted);
+      color: var(--ink);
       font-weight: 600;
+      background: rgba(255,245,248,.8);
+      border-radius: 999px;
+      padding: .4rem 1rem;
     }
 
     @media (max-width: 600px) {
@@ -309,8 +372,8 @@
     }
 
     @media (prefers-reduced-motion: reduce) {
-      #wall .post {
-        transition: none;
+      * {
+        transition: none !important;
       }
     }
   </style>
@@ -318,7 +381,11 @@
 
 <body>
 
-  <!-- STRUCTURE (HTML) -->
+  <!-- Interactive animated background -->
+
+  <canvas id="wave-background" aria-hidden="true"></canvas>
+
+  <!-- Website heading -->
 
   <header>
     <h1>Aanvi's Wall</h1>
@@ -327,7 +394,7 @@
 
   <!-- Category filter buttons -->
 
-  <nav id="filters">
+  <nav id="filters" aria-label="Post categories">
     <button type="button" class="filter active" data-kind="all">All</button>
     <button type="button" class="filter" data-kind="story">Story</button>
     <button type="button" class="filter" data-kind="song">Song</button>
@@ -337,6 +404,9 @@
   </nav>
 
   <main>
+
+    <!-- New post form -->
+
     <form id="post-form">
       <h2>Add your work</h2>
 
@@ -378,15 +448,254 @@
       </section>
 
       <div class="carousel-controls">
-        <button type="button" id="prev-post" aria-label="Previous post" disabled>❮</button>
+
+        <button
+          type="button"
+          id="prev-post"
+          aria-label="Previous post"
+          disabled
+        >❮</button>
 
         <span id="carousel-count" aria-live="polite"></span>
 
-        <button type="button" id="next-post" aria-label="Next post" disabled>❯</button>
-      </div>
+        <button
+          type="button"
+          id="next-post"
+          aria-label="Next post"
+          disabled
+        >❯</button>
 
+      </div>
     </div>
   </main>
+
+  <!-- Interactive liquid wave animation -->
+
+  <script>
+    const canvas = document.getElementById("wave-background");
+    const ctx = canvas.getContext("2d");
+
+    if (ctx) {
+      let width = window.innerWidth;
+      let height = window.innerHeight;
+
+      let mouseX = width / 2;
+      let mouseY = height / 2;
+
+      let smoothX = mouseX;
+      let smoothY = mouseY;
+
+      const ripples = [];
+
+      const reducedMotion = window.matchMedia(
+        "(prefers-reduced-motion: reduce)"
+      ).matches;
+
+      function resizeCanvas() {
+        width = window.innerWidth;
+        height = window.innerHeight;
+
+        const ratio = Math.min(window.devicePixelRatio || 1, 2);
+
+        canvas.width = width * ratio;
+        canvas.height = height * ratio;
+
+        canvas.style.width = width + "px";
+        canvas.style.height = height + "px";
+
+        ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+      }
+
+      resizeCanvas();
+
+      window.addEventListener("resize", () => {
+        resizeCanvas();
+
+        if (reducedMotion) {
+          drawBackground(0);
+        }
+      });
+
+      window.addEventListener("pointermove", (event) => {
+        mouseX = event.clientX;
+        mouseY = event.clientY;
+      }, { passive: true });
+
+      window.addEventListener("pointerdown", (event) => {
+        if (reducedMotion) return;
+
+        ripples.push({
+          x: event.clientX,
+          y: event.clientY,
+          radius: 0,
+          opacity: .65
+        });
+
+        if (ripples.length > 15) {
+          ripples.shift();
+        }
+      }, { passive: true });
+
+      function drawBackground(time) {
+        const t = time * .001;
+
+        smoothX += (mouseX - smoothX) * .045;
+        smoothY += (mouseY - smoothY) * .045;
+
+        ctx.clearRect(0, 0, width, height);
+
+        // Soft pink base gradient
+
+        const base = ctx.createLinearGradient(
+          0, 0, width, height
+        );
+
+        base.addColorStop(0, "#FFF0F5");
+        base.addColorStop(.45, "#F8BBD0");
+        base.addColorStop(1, "#EAA0BC");
+
+        ctx.fillStyle = base;
+        ctx.fillRect(0, 0, width, height);
+
+        // Multiple layers of flowing liquid waves
+
+        const colors = [
+          ["#FFF5FA", "#F8BBD0"],
+          ["#FCE4EC", "#F48FB1"],
+          ["#F8BBD0", "#E879A5"],
+          ["#FCE4EC", "#EC91B5"],
+          ["#FFF0F6", "#F4ABC8"],
+          ["#F8BBD0", "#D96B9B"]
+        ];
+
+        for (let i = 0; i < colors.length; i++) {
+          const amplitude = 65 + i * 14;
+          const frequency = .0025 + i * .00035;
+          const speed = .35 + i * .07;
+          const phase = i * 1.4;
+
+          const verticalPosition =
+            height * (.15 + i * .14);
+
+          ctx.beginPath();
+
+          ctx.moveTo(0, height);
+
+          for (let x = 0; x <= width + 8; x += 8) {
+
+            // Waves react to cursor position
+
+            const distance = Math.abs(x - smoothX);
+
+            const influence = Math.exp(
+              -(distance * distance) / 100000
+            );
+
+            const mouseEffect =
+              influence *
+              ((smoothY - height / 2) * .18);
+
+            const y =
+              verticalPosition +
+              Math.sin(
+                x * frequency + t * speed + phase
+              ) * amplitude +
+              Math.cos(
+                x * frequency * .65 -
+                t * speed * .7
+              ) * 40 +
+              mouseEffect;
+
+            ctx.lineTo(x, y);
+          }
+
+          ctx.lineTo(width, height);
+          ctx.closePath();
+
+          const gradient = ctx.createLinearGradient(
+            0,
+            verticalPosition - amplitude,
+            width * .7,
+            height
+          );
+
+          gradient.addColorStop(0, colors[i][0]);
+          gradient.addColorStop(1, colors[i][1]);
+
+          ctx.globalAlpha = .62;
+          ctx.fillStyle = gradient;
+          ctx.fill();
+
+          // Soft highlights create a silky 3D effect
+
+          ctx.globalAlpha = .22;
+          ctx.strokeStyle = "#FFFFFF";
+          ctx.lineWidth = 2;
+          ctx.stroke();
+        }
+
+        ctx.globalAlpha = 1;
+
+        // Moving glow follows the cursor
+
+        const glow = ctx.createRadialGradient(
+          smoothX,
+          smoothY,
+          0,
+          smoothX,
+          smoothY,
+          300
+        );
+
+        glow.addColorStop(0, "rgba(255,255,255,.5)");
+        glow.addColorStop(.5, "rgba(255,220,235,.2)");
+        glow.addColorStop(1, "rgba(255,220,235,0)");
+
+        ctx.fillStyle = glow;
+        ctx.fillRect(0, 0, width, height);
+
+        // Click-generated ripples
+
+        for (let i = ripples.length - 1; i >= 0; i--) {
+          const ripple = ripples[i];
+
+          ripple.radius += 3;
+          ripple.opacity -= .009;
+
+          if (ripple.opacity <= 0) {
+            ripples.splice(i, 1);
+            continue;
+          }
+
+          ctx.beginPath();
+
+          ctx.arc(
+            ripple.x,
+            ripple.y,
+            ripple.radius,
+            0,
+            Math.PI * 2
+          );
+
+          ctx.strokeStyle =
+            `rgba(255,255,255,${ripple.opacity})`;
+
+          ctx.lineWidth = 3;
+          ctx.stroke();
+        }
+
+        if (!reducedMotion) {
+          requestAnimationFrame(drawBackground);
+        }
+      }
+
+      if (reducedMotion) {
+        drawBackground(0);
+      } else {
+        requestAnimationFrame(drawBackground);
+      }
+    }
+  </script>
 
   <!-- BEHAVIOR (JavaScript) -->
 
@@ -418,6 +727,7 @@
     const db = createClient(SUPABASE_URL, SUPABASE_KEY);
 
     // All posts we know about, keyed by id.
+
     const posts = new Map();
 
     // ---------- Carousel controls ----------
@@ -435,19 +745,27 @@
 
       if (n < 2) return;
 
-      carouselIndex = (carouselIndex + direction + n) % n;
+      carouselIndex =
+        (carouselIndex + direction + n) % n;
 
       positionCards();
     }
 
-    prevPost.addEventListener("click", () => moveCarousel(-1));
-    nextPost.addEventListener("click", () => moveCarousel(1));
+    prevPost.addEventListener("click", () => {
+      moveCarousel(-1);
+    });
+
+    nextPost.addEventListener("click", () => {
+      moveCarousel(1);
+    });
 
     function positionCards() {
       const n = carouselPosts.length;
 
       [...wall.querySelectorAll(".post")].forEach((card, i) => {
-        const offset = (i - carouselIndex + n) % n;
+
+        const offset =
+          (i - carouselIndex + n) % n;
 
         card.classList.toggle(
           "side-right",
@@ -478,9 +796,16 @@
 
     // ---------- Category filtering ----------
 
-    const filterButtons = document.querySelectorAll(".filter");
+    const filterButtons =
+      document.querySelectorAll(".filter");
 
     filterButtons.forEach((button) => {
+
+      button.setAttribute(
+        "aria-pressed",
+        String(button.dataset.kind === selectedKind)
+      );
+
       button.addEventListener("click", () => {
 
         selectedKind = button.dataset.kind;
@@ -490,9 +815,11 @@
 
         filterButtons.forEach((btn) => {
           btn.classList.remove("active");
+          btn.setAttribute("aria-pressed", "false");
         });
 
         button.classList.add("active");
+        button.setAttribute("aria-pressed", "true");
 
         drawWall();
       });
@@ -519,6 +846,7 @@
     // for anything a user typed. (Ask in class: why does that matter?)
 
     function renderPost(post) {
+
       const card = document.createElement("article");
       card.className = "post";
 
@@ -534,26 +862,35 @@
       const link = post.link ? safeLink(post.link) : null;
 
       if (link && post.kind === "image" && looksLikeImage(link)) {
+
         const img = document.createElement("img");
+
         img.src = link;
         img.alt = post.title;
         img.loading = "lazy";
+
         card.append(img);
       }
 
       if (post.body) {
+
         const body = document.createElement("p");
+
         body.className = "body";
         body.textContent = post.body;
+
         card.append(body);
       }
 
       if (link) {
+
         const a = document.createElement("a");
+
         a.href = link;
         a.target = "_blank";
         a.rel = "noopener noreferrer";
         a.textContent = "Open ↗";
+
         card.append(a);
       }
 
@@ -568,10 +905,13 @@
       who.textContent = `${post.author} · ${when}`;
 
       const likeBtn = document.createElement("button");
+
       likeBtn.className = "like";
       likeBtn.textContent = `♥ ${post.likes}`;
 
-      likeBtn.addEventListener("click", () => likePost(post.id, likeBtn));
+      likeBtn.addEventListener("click", () => {
+        likePost(post.id, likeBtn);
+      });
 
       footer.append(who, likeBtn);
       card.append(footer);
@@ -582,7 +922,9 @@
     // ---------- Draw the carousel ----------
 
     function drawWall() {
-      const currentId = carouselPosts[carouselIndex]?.id;
+
+      const currentId =
+        carouselPosts[carouselIndex]?.id;
 
       carouselPosts = [...posts.values()]
         .filter(post =>
@@ -603,11 +945,16 @@
       wall.replaceChildren();
 
       if (!carouselPosts.length) {
+
         const message = document.createElement("p");
+
         message.className = "empty";
         message.textContent = "No posts in this category yet!";
+
         wall.append(message);
+
       } else {
+
         for (const post of carouselPosts) {
           wall.append(renderPost(post));
         }
@@ -619,6 +966,7 @@
     // ---------- Talking to the database ----------
 
     async function loadPosts() {
+
       const { data, error } = await db
         .from("posts")
         .select("*")
@@ -626,11 +974,14 @@
         .limit(200);
 
       if (error) {
+
         wall.innerHTML = "";
 
         const p = document.createElement("p");
+
         p.className = "empty";
         p.textContent = "Couldn't load posts: " + error.message;
+
         wall.append(p);
 
         return;
@@ -646,6 +997,7 @@
     }
 
     async function likePost(id, btn) {
+
       btn.disabled = true;
 
       // "rpc" calls a function that lives inside the database.
@@ -672,6 +1024,7 @@
     }
 
     form.addEventListener("submit", async (event) => {
+
       event.preventDefault();
 
       const button = form.querySelector("button");
@@ -697,8 +1050,10 @@
       button.disabled = false;
 
       if (error) {
+
         statusEl.className = "error";
         statusEl.textContent = "Didn't work: " + error.message;
+
         return;
       }
 
@@ -741,5 +1096,6 @@
   </script>
 </body>
 </html>
+
 
 
