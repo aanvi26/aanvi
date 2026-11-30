@@ -6,7 +6,6 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Aanvi's Wall</title>
 
-  <!-- STYLE (CSS) -->
   <style>
     :root {
       --bg: #FCE4EC;
@@ -167,13 +166,7 @@
       color: #b91c1c;
     }
 
-    /* ---------- The wall of posts ---------- */
-
-    #wall {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-      gap: 1rem;
-    }
+    /* ---------- Post cards ---------- */
 
     .post {
       background: var(--card);
@@ -240,6 +233,86 @@
       text-align: center;
       grid-column: 1 / -1;
     }
+
+    /* ---------- 3D carousel ---------- */
+
+    .carousel-area {
+      min-width: 0;
+    }
+
+    #wall {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      perspective: 1000px;
+      overflow: hidden;
+      padding: 24px 0;
+      align-items: center;
+      isolation: isolate;
+    }
+
+    #wall .post {
+      grid-area: 1 / 1;
+      width: 66%;
+      justify-self: center;
+      max-height: 65vh;
+      overflow: auto;
+      min-height: 220px;
+      box-shadow: 0 12px 30px rgba(173,20,87,.22);
+      transition: transform .45s ease, opacity .45s ease;
+      transform: translateX(0) scale(1);
+      z-index: 3;
+    }
+
+    #wall .post.side-left {
+      transform: translateX(-43%) rotateY(35deg) scale(.83);
+      opacity: .65;
+      z-index: 1;
+      pointer-events: none;
+    }
+
+    #wall .post.side-right {
+      transform: translateX(43%) rotateY(-35deg) scale(.83);
+      opacity: .65;
+      z-index: 1;
+      pointer-events: none;
+    }
+
+    #wall .post.offstage {
+      display: none;
+    }
+
+    .carousel-controls {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 16px;
+      padding: 12px;
+    }
+
+    .carousel-controls button {
+      font-size: 1.4rem;
+    }
+
+    .carousel-controls button:disabled {
+      cursor: default;
+    }
+
+    #carousel-count {
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    @media (max-width: 600px) {
+      #wall .post {
+        width: 82%;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      #wall .post {
+        transition: none;
+      }
+    }
   </style>
 </head>
 
@@ -249,7 +322,7 @@
 
   <header>
     <h1>Aanvi's Wall</h1>
-    <p>Stories, songs, images and data sites made this semester.</p>
+    <p>Time to explore!</p>
   </header>
 
   <!-- Category filter buttons -->
@@ -296,9 +369,23 @@
       <div id="status"></div>
     </form>
 
-    <section id="wall">
-      <p class="empty">Loading…</p>
-    </section>
+    <!-- 3D post carousel -->
+
+    <div class="carousel-area">
+
+      <section id="wall" aria-label="Post carousel">
+        <p class="empty">Loading…</p>
+      </section>
+
+      <div class="carousel-controls">
+        <button type="button" id="prev-post" aria-label="Previous post" disabled>❮</button>
+
+        <span id="carousel-count" aria-live="polite"></span>
+
+        <button type="button" id="next-post" aria-label="Next post" disabled>❯</button>
+      </div>
+
+    </div>
   </main>
 
   <!-- BEHAVIOR (JavaScript) -->
@@ -333,15 +420,73 @@
     // All posts we know about, keyed by id.
     const posts = new Map();
 
-    // ---------- Category filtering ----------
+    // ---------- Carousel controls ----------
 
     let selectedKind = "all";
+    let carouselIndex = 0;
+    let carouselPosts = [];
+
+    const prevPost = document.getElementById("prev-post");
+    const nextPost = document.getElementById("next-post");
+    const carouselCount = document.getElementById("carousel-count");
+
+    function moveCarousel(direction) {
+      const n = carouselPosts.length;
+
+      if (n < 2) return;
+
+      carouselIndex = (carouselIndex + direction + n) % n;
+
+      positionCards();
+    }
+
+    prevPost.addEventListener("click", () => moveCarousel(-1));
+    nextPost.addEventListener("click", () => moveCarousel(1));
+
+    function positionCards() {
+      const n = carouselPosts.length;
+
+      [...wall.querySelectorAll(".post")].forEach((card, i) => {
+        const offset = (i - carouselIndex + n) % n;
+
+        card.classList.toggle(
+          "side-right",
+          offset === 1
+        );
+
+        card.classList.toggle(
+          "side-left",
+          n > 2 && offset === n - 1
+        );
+
+        card.classList.toggle(
+          "offstage",
+          offset !== 0 &&
+          offset !== 1 &&
+          offset !== n - 1
+        );
+
+        card.inert = offset !== 0;
+      });
+
+      carouselCount.textContent = n
+        ? `${carouselIndex + 1} / ${n}`
+        : "0 posts";
+
+      prevPost.disabled = nextPost.disabled = n < 2;
+    }
+
+    // ---------- Category filtering ----------
 
     const filterButtons = document.querySelectorAll(".filter");
 
     filterButtons.forEach((button) => {
       button.addEventListener("click", () => {
+
         selectedKind = button.dataset.kind;
+
+        carouselIndex = 0;
+        carouselPosts = [];
 
         filterButtons.forEach((btn) => {
           btn.classList.remove("active");
@@ -356,6 +501,7 @@
     // ---------- Showing posts ----------
 
     // Only allow real web links (blocks tricks like "javascript:" links).
+
     function safeLink(url) {
       try {
         const u = new URL(url);
@@ -424,6 +570,7 @@
       const likeBtn = document.createElement("button");
       likeBtn.className = "like";
       likeBtn.textContent = `♥ ${post.likes}`;
+
       likeBtn.addEventListener("click", () => likePost(post.id, likeBtn));
 
       footer.append(who, likeBtn);
@@ -432,32 +579,41 @@
       return card;
     }
 
-    // Redraw the wall, filtered by category and sorted newest first.
+    // ---------- Draw the carousel ----------
 
     function drawWall() {
-      const sorted = [...posts.values()]
-        .filter((post) => {
-          return selectedKind === "all" ||
-                 post.kind === selectedKind;
-        })
+      const currentId = carouselPosts[carouselIndex]?.id;
+
+      carouselPosts = [...posts.values()]
+        .filter(post =>
+          selectedKind === "all" ||
+          post.kind === selectedKind
+        )
         .sort(
           (a, b) => new Date(b.created_at) -
                     new Date(a.created_at)
         );
 
+      const retained = carouselPosts.findIndex(
+        post => post.id === currentId
+      );
+
+      carouselIndex = retained >= 0 ? retained : 0;
+
       wall.replaceChildren();
 
-      if (sorted.length === 0) {
+      if (!carouselPosts.length) {
         const message = document.createElement("p");
         message.className = "empty";
         message.textContent = "No posts in this category yet!";
         wall.append(message);
-        return;
+      } else {
+        for (const post of carouselPosts) {
+          wall.append(renderPost(post));
+        }
       }
 
-      for (const post of sorted) {
-        wall.append(renderPost(post));
-      }
+      positionCards();
     }
 
     // ---------- Talking to the database ----------
@@ -471,16 +627,20 @@
 
       if (error) {
         wall.innerHTML = "";
+
         const p = document.createElement("p");
         p.className = "empty";
         p.textContent = "Couldn't load posts: " + error.message;
         wall.append(p);
+
         return;
       }
 
       posts.clear();
 
-      for (const post of data) posts.set(post.id, post);
+      for (const post of data) {
+        posts.set(post.id, post);
+      }
 
       drawWall();
     }
@@ -492,7 +652,9 @@
       // We can't just change the likes number directly — the database
       // doesn't allow updates. (Why might that be a good rule?)
 
-      const { data, error } = await db.rpc("like_post", { post_id: id });
+      const { data, error } = await db.rpc("like_post", {
+        post_id: id
+      });
 
       btn.disabled = false;
 
@@ -513,6 +675,7 @@
       event.preventDefault();
 
       const button = form.querySelector("button");
+
       button.disabled = true;
       statusEl.className = "";
       statusEl.textContent = "Posting…";
@@ -546,6 +709,7 @@
       drawWall();
 
       // Keep the name, clear the rest.
+
       ["title", "body", "link"].forEach(
         (f) => (document.getElementById(f).value = "")
       );
@@ -561,6 +725,7 @@
         schema: "public",
         table: "posts"
       }, (change) => {
+
         if (change.eventType === "DELETE") {
           posts.delete(change.old.id);
         } else {
@@ -572,7 +737,9 @@
       .subscribe();
 
     loadPosts();
+
   </script>
 </body>
 </html>
+
 
