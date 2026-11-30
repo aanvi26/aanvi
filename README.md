@@ -32,7 +32,7 @@ You'll create a web app where everyone in class posts the work they made this se
 ### How to edit
 1. In your fork on github.com, click **`index.html`**.
 2. Click the **✏️ pencil** icon (top right of the file) to edit. Choose Edit file in place.
-3. Make a change: edit the title on line 6  AND the <h1> tag on line 145 to include either your name(s) or an adjective describing the wall.
+3. Make a change: edit the title on line 6  AND the < h1 > tag on line 145 to include either your name(s) or an adjective describing the wall.
 5. Click the green **Commit changes…** button. Type a short message describing your change (for example, *"change title"*), then click **Commit changes**.
 6. About a minute later, refresh your live site to see the change.
 
