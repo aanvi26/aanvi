@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -5,50 +6,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Aanvi's Wall</title>
 
-  <!-- =====================================================================
-       STYLE (CSS) — this controls how everything LOOKS.
-       Easiest place to start: change the colors and fonts in :root below.
-       ===================================================================== -->
-/* Category filter buttons */
+  <!-- STYLE (CSS) -->
   <style>
-/* Category filter buttons */
-
-#filters {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 12px;
-  width: 100%;
-  padding: 1rem;
-  margin: 0 auto 1rem;
-}
-
-#filters .filter {
-  background: #F8BBD0;
-  color: #AD1457;
-  border: 2px solid #AD1457;
-  border-radius: 999px;
-  padding: .6rem 1.4rem;
-  font-weight: 600;
-  transition: background .2s, color .2s;
-}
-
-#filters .filter:hover {
-  background: #F48FB1;
-}
-
-#filters .filter.active,
-#filters .filter:active {
-  background: #AD1457;
-  color: white;
-}
-
-#filters .filter:focus-visible {
-  outline: 2px solid #AD1457;
-  outline-offset: 3px;
-}
-
     :root {
       --bg: #FCE4EC;
       --card: #FFF5F8;
@@ -83,6 +42,44 @@
     header p {
       margin: .25rem 0 0;
       color: var(--muted);
+    }
+
+    /* Category filter buttons */
+
+    #filters {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      width: 100%;
+      padding: 1rem;
+      margin: 0 auto 1rem;
+    }
+
+    #filters .filter {
+      background: #F8BBD0;
+      color: #AD1457;
+      border: 2px solid #AD1457;
+      border-radius: 999px;
+      padding: .6rem 1.4rem;
+      font-weight: 600;
+      transition: background .2s, color .2s;
+    }
+
+    #filters .filter:hover {
+      background: #F48FB1;
+    }
+
+    #filters .filter.active,
+    #filters .filter:active {
+      background: #AD1457;
+      color: white;
+    }
+
+    #filters .filter:focus-visible {
+      outline: 2px solid #AD1457;
+      outline-offset: 3px;
     }
 
     main {
@@ -243,26 +240,29 @@
       text-align: center;
       grid-column: 1 / -1;
     }
-</style>
+  </style>
 </head>
+
 <body>
 
-  <!-- =====================================================================
-       STRUCTURE (HTML) — this is WHAT is on the page.
-       ===================================================================== -->
+  <!-- STRUCTURE (HTML) -->
+
   <header>
-    <!-- TRY: make this your own title -->
     <h1>Aanvi's Wall</h1>
     <p>Stories, songs, images and data sites made this semester.</p>
   </header>
-<nav id="filters">
-  <button type="button" class="filter active" data-kind="all">All</button>
-  <button type="button" class="filter" data-kind="story">Story</button>
-  <button type="button" class="filter" data-kind="song">Song</button>
-  <button type="button" class="filter" data-kind="image">Image</button>
-  <button type="button" class="filter" data-kind="data">Data</button>
-  <button type="button" class="filter" data-kind="other">Other</button>
-</nav>
+
+  <!-- Category filter buttons -->
+
+  <nav id="filters">
+    <button type="button" class="filter active" data-kind="all">All</button>
+    <button type="button" class="filter" data-kind="story">Story</button>
+    <button type="button" class="filter" data-kind="song">Song</button>
+    <button type="button" class="filter" data-kind="image">Image</button>
+    <button type="button" class="filter" data-kind="data">Data</button>
+    <button type="button" class="filter" data-kind="other">Other</button>
+  </nav>
+
   <main>
     <form id="post-form">
       <h2>Add your work</h2>
@@ -271,8 +271,10 @@
       <input id="author" maxlength="30" required />
 
       <label for="kind">What is it?</label>
+
       <!-- DATABASE: do not change the value="..." parts. The database only
            accepts these five values. You CAN change the visible words. -->
+
       <select id="kind">
         <option value="story">Story</option>
         <option value="song">Song / video</option>
@@ -299,9 +301,8 @@
     </section>
   </main>
 
-  <!-- =====================================================================
-       BEHAVIOR (JavaScript) — this is what the page DOES.
-       ===================================================================== -->
+  <!-- BEHAVIOR (JavaScript) -->
+
   <script type="module">
     import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
 
@@ -314,6 +315,7 @@
     // SHARED class database. (Yes, it's fine that this key is public —
     // ask in class why!)
     // ------------------------------------------------------------------
+
     const SUPABASE_URL = "https://bpairtdwmmvhvzicysyg.supabase.co";
     const SUPABASE_KEY = "sb_publishable_Tqgj-0TD68-Q5d5bZHWPzw_PNMooDjR";
 
@@ -330,23 +332,26 @@
 
     // All posts we know about, keyed by id.
     const posts = new Map();
+
+    // ---------- Category filtering ----------
+
     let selectedKind = "all";
 
-const filterButtons = document.querySelectorAll(".filter");
+    const filterButtons = document.querySelectorAll(".filter");
 
-filterButtons.forEach((button) => {
-  button.addEventListener("click", () => {
-    selectedKind = button.dataset.kind;
+    filterButtons.forEach((button) => {
+      button.addEventListener("click", () => {
+        selectedKind = button.dataset.kind;
 
-    filterButtons.forEach((btn) => {
-      btn.classList.remove("active");
+        filterButtons.forEach((btn) => {
+          btn.classList.remove("active");
+        });
+
+        button.classList.add("active");
+
+        drawWall();
+      });
     });
-
-    button.classList.add("active");
-
-    drawWall();
-  });
-});
 
     // ---------- Showing posts ----------
 
@@ -366,6 +371,7 @@ filterButtons.forEach((button) => {
 
     // Build ONE post card. Notice we use textContent, never innerHTML,
     // for anything a user typed. (Ask in class: why does that matter?)
+
     function renderPost(post) {
       const card = document.createElement("article");
       card.className = "post";
@@ -380,6 +386,7 @@ filterButtons.forEach((button) => {
       card.append(title);
 
       const link = post.link ? safeLink(post.link) : null;
+
       if (link && post.kind === "image" && looksLikeImage(link)) {
         const img = document.createElement("img");
         img.src = link;
@@ -406,7 +413,12 @@ filterButtons.forEach((button) => {
 
       const footer = document.createElement("footer");
       const who = document.createElement("span");
-      const when = new Date(post.created_at).toLocaleString([], { dateStyle: "medium", timeStyle: "short" });
+
+      const when = new Date(post.created_at).toLocaleString([], {
+        dateStyle: "medium",
+        timeStyle: "short"
+      });
+
       who.textContent = `${post.author} · ${when}`;
 
       const likeBtn = document.createElement("button");
@@ -416,36 +428,37 @@ filterButtons.forEach((button) => {
 
       footer.append(who, likeBtn);
       card.append(footer);
+
       return card;
     }
 
-    // Redraw the whole wall, newest first.
-    // TRY: sort by likes instead, or filter by kind.
-   function drawWall() {
-  const sorted = [...posts.values()]
-    .filter((post) => {
-      return selectedKind === "all" ||
-             post.kind === selectedKind;
-    })
-    .sort(
-      (a, b) => new Date(b.created_at) -
-                new Date(a.created_at)
-    );
+    // Redraw the wall, filtered by category and sorted newest first.
 
-  wall.replaceChildren();
+    function drawWall() {
+      const sorted = [...posts.values()]
+        .filter((post) => {
+          return selectedKind === "all" ||
+                 post.kind === selectedKind;
+        })
+        .sort(
+          (a, b) => new Date(b.created_at) -
+                    new Date(a.created_at)
+        );
 
-  if (sorted.length === 0) {
-    const message = document.createElement("p");
-    message.className = "empty";
-    message.textContent = "No posts in this category yet!";
-    wall.append(message);
-    return;
-  }
+      wall.replaceChildren();
 
-  for (const post of sorted) {
-    wall.append(renderPost(post));
-  }
-}
+      if (sorted.length === 0) {
+        const message = document.createElement("p");
+        message.className = "empty";
+        message.textContent = "No posts in this category yet!";
+        wall.append(message);
+        return;
+      }
+
+      for (const post of sorted) {
+        wall.append(renderPost(post));
+      }
+    }
 
     // ---------- Talking to the database ----------
 
@@ -464,25 +477,41 @@ filterButtons.forEach((button) => {
         wall.append(p);
         return;
       }
+
       posts.clear();
+
       for (const post of data) posts.set(post.id, post);
+
       drawWall();
     }
 
     async function likePost(id, btn) {
       btn.disabled = true;
+
       // "rpc" calls a function that lives inside the database.
       // We can't just change the likes number directly — the database
       // doesn't allow updates. (Why might that be a good rule?)
+
       const { data, error } = await db.rpc("like_post", { post_id: id });
+
       btn.disabled = false;
-      if (error) { alert("Couldn't like: " + error.message); return; }
+
+      if (error) {
+        alert("Couldn't like: " + error.message);
+        return;
+      }
+
       const post = posts.get(id);
-      if (post) { post.likes = data; drawWall(); }
+
+      if (post) {
+        post.likes = data;
+        drawWall();
+      }
     }
 
     form.addEventListener("submit", async (event) => {
-      event.preventDefault();   // stop the browser from reloading the page
+      event.preventDefault();
+
       const button = form.querySelector("button");
       button.disabled = true;
       statusEl.className = "";
@@ -490,13 +519,18 @@ filterButtons.forEach((button) => {
 
       const newPost = {
         author: document.getElementById("author").value.trim(),
-        kind:   document.getElementById("kind").value,
-        title:  document.getElementById("title").value.trim(),
-        body:   document.getElementById("body").value.trim() || null,
-        link:   document.getElementById("link").value.trim() || null,
+        kind: document.getElementById("kind").value,
+        title: document.getElementById("title").value.trim(),
+        body: document.getElementById("body").value.trim() || null,
+        link: document.getElementById("link").value.trim() || null,
       };
 
-      const { data, error } = await db.from("posts").insert(newPost).select().single();
+      const { data, error } = await db
+        .from("posts")
+        .insert(newPost)
+        .select()
+        .single();
+
       button.disabled = false;
 
       if (error) {
@@ -504,20 +538,35 @@ filterButtons.forEach((button) => {
         statusEl.textContent = "Didn't work: " + error.message;
         return;
       }
+
       statusEl.textContent = "Posted! 🎉";
+
       posts.set(data.id, data);
+
       drawWall();
+
       // Keep the name, clear the rest.
-      ["title", "body", "link"].forEach((f) => (document.getElementById(f).value = ""));
+      ["title", "body", "link"].forEach(
+        (f) => (document.getElementById(f).value = "")
+      );
     });
 
     // ---------- Live updates ----------
     // When ANYONE in class posts or likes, the database tells every open
     // page, so the wall updates without refreshing.
+
     db.channel("wall")
-      .on("postgres_changes", { event: "*", schema: "public", table: "posts" }, (change) => {
-        if (change.eventType === "DELETE") posts.delete(change.old.id);
-        else posts.set(change.new.id, change.new);
+      .on("postgres_changes", {
+        event: "*",
+        schema: "public",
+        table: "posts"
+      }, (change) => {
+        if (change.eventType === "DELETE") {
+          posts.delete(change.old.id);
+        } else {
+          posts.set(change.new.id, change.new);
+        }
+
         drawWall();
       })
       .subscribe();
@@ -526,3 +575,4 @@ filterButtons.forEach((button) => {
   </script>
 </body>
 </html>
+
