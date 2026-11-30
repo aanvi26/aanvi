@@ -11,16 +11,20 @@
        ===================================================================== -->
 /* Category filter buttons */
 
+/* Category filter buttons */
+
 #filters {
   display: flex;
   justify-content: center;
+  align-items: center;
   flex-wrap: wrap;
-  gap: 10px;
+  gap: 12px;
+  width: 100%;
   padding: 1rem;
-  margin-bottom: 1rem;
+  margin: 0 auto 1rem;
 }
 
-.filter {
+#filters .filter {
   background: #F8BBD0;
   color: #AD1457;
   border: 2px solid #AD1457;
@@ -30,13 +34,19 @@
   transition: background .2s, color .2s;
 }
 
-.filter:hover {
+#filters .filter:hover {
   background: #F48FB1;
 }
 
-.filter.active {
+#filters .filter.active,
+#filters .filter:active {
   background: #AD1457;
   color: white;
+}
+
+#filters .filter:focus-visible {
+  outline: 2px solid #AD1457;
+  outline-offset: 3px;
 }
   <style>
     :root {
